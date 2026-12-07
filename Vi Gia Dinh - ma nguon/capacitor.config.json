@@ -1,0 +1,7 @@
+{
+  "appId": "vn.vigiadinh.family",
+  "appName": "Ví Gia Đình",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
