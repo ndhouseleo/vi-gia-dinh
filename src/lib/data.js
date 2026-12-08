@@ -187,9 +187,22 @@ export function useDoc(ref) {
   useEffect(() => {
     if (!ref) { setState({ data: null }); return undefined; }
     setState({ data: undefined });
-    return onSnapshot(ref, (s) => setState({ data: s.exists() ? { id: s.id, ...s.data() } : null }), () => setState({ data: null }));
+    return onSnapshot(
+      ref,
+      { includeMetadataChanges: true },
+      (s) => {
+        // Bản đọc từ bộ nhớ máy chưa có tài liệu: chờ máy chủ trả lời, đừng coi là "không có"
+        if (!s.exists() && s.metadata.fromCache) return;
+        setState({ data: s.exists() ? { id: s.id, ...s.data() } : null });
+      },
+      (err) => {
+        console.error('Lỗi đọc', ref.path, err);
+        setState({ data: null, error: err });
+      },
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
+  if (state.error) return { __error: state.error };
   return state.data;
 }
 

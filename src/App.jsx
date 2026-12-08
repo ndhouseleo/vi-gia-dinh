@@ -167,6 +167,16 @@ export function Main({ user, profile, family }) {
   );
 }
 
+function LoadError({ err }) {
+  return (
+    <div className="auth">
+      <div className="auth-hero"><h1>Không tải được dữ liệu</h1>
+        <p>Mã lỗi: {err?.code || ''} — {err?.message || String(err)}</p></div>
+      <button className="btn primary big" onClick={() => location.reload()}>Thử lại</button>
+    </div>
+  );
+}
+
 function NotConfigured() {
   return (
     <div className="auth">
@@ -183,16 +193,20 @@ export default function App() {
     if (u) ensureProfile(u, u.displayName).catch(() => {});
   }) : undefined), []);
 
-  const profile = useDoc(user ? userRef(user.uid) : null);
-  const family = useDoc(profile?.familyId ? familyRef(profile.familyId) : null);
+  const profileRaw = useDoc(user ? userRef(user.uid) : null);
+  const profile = profileRaw?.__error ? null : profileRaw;
+  const familyRaw = useDoc(profile?.familyId ? familyRef(profile.familyId) : null);
+  const family = familyRaw?.__error ? null : familyRaw;
+  const loadError = profileRaw?.__error || familyRaw?.__error || null;
 
   let body;
   if (!configured) body = <NotConfigured />;
   else if (user === undefined) body = <div className="center-screen"><Spinner /></div>;
   else if (!user) body = <Auth />;
   else if (profile === undefined || (profile?.familyId && family === undefined)) body = <div className="center-screen"><Spinner text="Đang tải…" /></div>;
+  else if (!profile && loadError) body = <LoadError err={loadError} />;
   else if (!profile) body = <div className="center-screen"><Spinner text="Đang tạo hồ sơ…" /></div>;
-  else if (!profile.familyId || !family || !family.members?.includes(user.uid)) body = <FamilySetup user={user} profile={profile} />;
+  else if (!profile.familyId || !family || !family.members?.includes(user.uid)) body = <FamilySetup user={user} profile={profile} loadError={profile.familyId ? loadError : null} />;
   else body = <Main user={user} profile={profile} family={family} />;
 
   return (

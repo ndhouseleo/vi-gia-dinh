@@ -47,8 +47,8 @@ export function SummaryCard({ items, label }) {
         <small>Còn lại (thu − chi)</small>
       </div>
       <div className="summary-row">
-        <div><small>Tổng thu</small><b className="thu">+{fmt(thu)}</b></div>
-        <div><small>Tổng chi</small><b className="chi">−{fmt(chi)}</b></div>
+        <div><small>Tổng thu</small><b className="thu">{thu ? "+" : ""}{fmt(thu)}</b></div>
+        <div><small>Tổng chi</small><b className="chi">{chi ? "−" : ""}{fmt(chi)}</b></div>
       </div>
     </div>
   );

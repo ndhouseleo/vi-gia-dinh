@@ -4,7 +4,7 @@ import { auth, errorText } from '../lib/firebase.js';
 import Icon from '../components/Icon.jsx';
 import { createFamily, joinFamily } from '../lib/data.js';
 
-export default function FamilySetup({ user, profile }) {
+export default function FamilySetup({ user, profile, loadError }) {
   const [mode, setMode] = useState(null);
   const [name, setName] = useState('Nhà mình');
   const [code, setCode] = useState('');
@@ -25,6 +25,9 @@ export default function FamilySetup({ user, profile }) {
         <p>Kết nối với gia đình để cùng ghi chép thu chi</p>
       </div>
       <div className="card auth-card">
+        {loadError && !mode && (
+          <div className="alert err">Không mở được gia đình đã tạo. Mã lỗi: {loadError.code || ''} — {loadError.message || String(loadError)}</div>
+        )}
         {!mode && (
           <>
             <button className="choice" onClick={() => setMode('create')}>

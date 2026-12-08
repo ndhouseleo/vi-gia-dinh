@@ -53,8 +53,8 @@ export default function TxList({ family, ym, setYm, data, openTx }) {
       <input className="search" placeholder="Tìm theo nội dung, người nhận…" value={q} onChange={(e) => setQ(e.target.value)} />
 
       <div className="mini-sum">
-        <span>Thu <b className="thu">+{fmt(sum.thu)}</b></span>
-        <span>Chi <b className="chi">−{fmt(sum.chi)}</b></span>
+        <span>Thu <b className="thu">{sum.thu ? "+" : ""}{fmt(sum.thu)}</b></span>
+        <span>Chi <b className="chi">{sum.chi ? "−" : ""}{fmt(sum.chi)}</b></span>
       </div>
 
       {data.loading ? <Spinner /> : days.length === 0 ? (
